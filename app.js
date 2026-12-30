@@ -3,8 +3,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 // STEP 1: Supabase project URL અને anon/public key અહીં મૂકો.
 // આ key browser માં દેખાય છે; તેથી SQL માં આપેલી RLS policies ફરજિયાત રાખો.
 // ક્યારેય service_role key અહીં ન મૂકશો.
-const SUPABASE_URL = "PASTE_YOUR_SUPABASE_PROJECT_URL";
-const SUPABASE_ANON_KEY = "PASTE_YOUR_SUPABASE_ANON_KEY";
+const SUPABASE_URL = "https://roawpybddpjsznlhdmqq.supabase.co/rest/v1/";
+const SUPABASE_ANON_KEY = "sb_publishable_UFKl5GWaLaRI8JHToYqXtA_9OunupKf";
 
 const configured = !SUPABASE_URL.startsWith("PASTE_") && !SUPABASE_ANON_KEY.startsWith("PASTE_");
 const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
