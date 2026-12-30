@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="gu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12304a">
+  <title>Electrical Work Monitor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">⚡</div><div><strong>Electrical Work Monitor</strong><small>Complaint & Daily Work Tracker</small></div></div>
+    <div class="top-actions"><span id="userEmail" class="user-email"></span><button id="logoutBtn" class="btn btn-outline hidden">Logout</button></div>
+  </header>
+
+  <main class="container">
+    <section id="loginView" class="login-wrap">
+      <div class="login-card">
+        <div class="login-icon">⚡</div>
+        <h1>Welcome</h1><p class="muted">તમારા એકાઉન્ટથી Login કરો</p>
+        <form id="loginForm">
+          <label>Email<input id="email" type="email" autocomplete="username" required placeholder="name@example.com"></label>
+          <label>Password<input id="password" type="password" autocomplete="current-password" required placeholder="તમારો પાસવર્ડ"></label>
+          <button class="btn btn-primary full" type="submit">Login</button>
+          <p id="loginMessage" class="message" aria-live="polite"></p>
+        </form>
+        <p class="hint">ત્રણેય કર્મચારીઓના એકાઉન્ટ Supabase માં Administrator બનાવશે.</p>
+      </div>
+    </section>
+
+    <section id="appView" class="hidden">
+      <div class="welcome-row"><div><p class="eyebrow">CONTROL PANEL</p><h1>Daily Work Dashboard</h1><p class="muted">ફરિયાદો અને દૈનિક કામનું એક જ સ્થળે મોનિટરિંગ</p></div><div class="today" id="todayLabel"></div></div>
+      <div class="stats-grid">
+        <article class="stat-card"><span>Total Complaints</span><strong id="totalCount">0</strong><small>કુલ ફરિયાદો</small></article>
+        <article class="stat-card amber"><span>Pending</span><strong id="pendingCount">0</strong><small>નવી / બાકી</small></article>
+        <article class="stat-card blue"><span>In Progress</span><strong id="progressCount">0</strong><small>કામ ચાલુ</small></article>
+        <article class="stat-card green"><span>Closed</span><strong id="closedCount">0</strong><small>બંધ થયેલી</small></article>
+      </div>
+
+      <nav class="tabs">
+        <button class="tab active" data-tab="complaints">📋 Complaints</button>
+        <button class="tab" data-tab="tasks">🗓 Daily Work</button>
+        <button class="tab" data-tab="history">🕘 Update History</button>
+      </nav>
+
+      <section id="complaintsPanel" class="panel">
+        <div class="section-head"><div><h2>Customer Complaint Register</h2><p class="muted">નવી અરજી નોંધો, સ્ટાફને ફોરવર્ડ કરો અને સ્ટેટસ અપડેટ કરો.</p></div><button id="newComplaintBtn" class="btn btn-primary">＋ નવી ફરિયાદ</button></div>
+        <div class="filters">
+          <input id="complaintSearch" placeholder="નામ / Consumer No. / Complaint No. શોધો">
+          <select id="statusFilter"><option value="">બધા Status</option><option>New</option><option>Forwarded</option><option>Staff Assigned</option><option>In Progress</option><option>Resolved</option><option>Closed</option></select>
+        </div>
+        <div id="complaintList" class="table-wrap"><div class="empty">Loading...</div></div>
+      </section>
+
+      <section id="tasksPanel" class="panel hidden">
+        <div class="section-head"><div><h2>Daily Work Monitor</h2><p class="muted">રોજના કામ, જવાબદાર વ્યક્તિ અને પ્રગતિ નોંધો.</p></div><button id="newTaskBtn" class="btn btn-primary">＋ નવું કામ</button></div>
+        <div id="taskList" class="table-wrap"><div class="empty">Loading...</div></div>
+      </section>
+
+      <section id="historyPanel" class="panel hidden">
+        <div class="section-head"><div><h2>Complaint Update History</h2><p class="muted">કઈ ફરિયાદમાં ક્યારે શું બદલાયું તેનો રેકોર્ડ.</p></div><button id="refreshHistory" class="btn btn-outline">Refresh</button></div>
+        <div id="historyList" class="history-list"><div class="empty">Loading...</div></div>
+      </section>
+      <p id="appMessage" class="message" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <dialog id="complaintDialog" class="modal">
+    <form id="complaintForm" method="dialog">
+      <div class="modal-head"><div><p class="eyebrow">CUSTOMER APPLICATION</p><h2 id="complaintModalTitle">નવી ફરિયાદ</h2></div><button type="button" class="icon-btn" data-close="complaintDialog">✕</button></div>
+      <input type="hidden" id="complaintId">
+      <div class="form-grid">
+        <label>ગ્રાહકનું નામ *<input id="customerName" required></label>
+        <label>Consumer No.<input id="consumerNo"></label>
+        <label>મોબાઇલ નંબર<input id="phone" inputmode="tel"></label>
+        <label>ફરિયાદ તારીખ *<input id="receivedDate" type="date" required></label>
+        <label class="span-2">ફરિયાદ / અરજીની વિગત *<textarea id="description" rows="3" required></textarea></label>
+        <label>Forward to / Line Staff<input id="assignedTo" placeholder="જેમ કે Line Staff A"></label>
+        <label>હાલનો Stage<select id="stage"><option>New Complaint</option><option>Forwarded</option><option>Staff Assigned</option><option>Work in Progress</option><option>Resolved</option><option>Closed</option></select></label>
+        <label>Status<select id="complaintStatus"><option>New</option><option>Forwarded</option><option>Staff Assigned</option><option>In Progress</option><option>Resolved</option><option>Closed</option></select></label>
+        <label>આગળની નોંધ<input id="nextAction" placeholder="જેમ કે કાલે સ્થળ તપાસ"></label>
+        <label class="span-2">Remarks / Update<textarea id="remarks" rows="2" placeholder="કામની હાલની માહિતી"></textarea></label>
+      </div>
+      <div class="modal-actions"><button type="button" class="btn btn-outline" data-close="complaintDialog">Cancel</button><button type="submit" class="btn btn-primary">Save Complaint</button></div>
+      <p id="complaintFormMessage" class="message"></p>
+    </form>
+  </dialog>
+
+  <dialog id="taskDialog" class="modal">
+    <form id="taskForm" method="dialog">
+      <div class="modal-head"><div><p class="eyebrow">DAILY WORK</p><h2>દૈનિક કામ ઉમેરો / સુધારો</h2></div><button type="button" class="icon-btn" data-close="taskDialog">✕</button></div>
+      <input type="hidden" id="taskId">
+      <div class="form-grid">
+        <label class="span-2">કામની વિગત *<input id="taskTitle" required></label>
+        <label>તારીખ *<input id="taskDate" type="date" required></label>
+        <label>જવાબદાર વ્યક્તિ<input id="taskAssigned" placeholder="કર્મચારીનું નામ"></label>
+        <label>Status<select id="taskStatus"><option>Pending</option><option>In Progress</option><option>Completed</option></select></label>
+        <label class="span-2">Remarks<textarea id="taskRemarks" rows="2"></textarea></label>
+      </div>
+      <div class="modal-actions"><button type="button" class="btn btn-outline" data-close="taskDialog">Cancel</button><button type="submit" class="btn btn-primary">Save Work</button></div>
+      <p id="taskFormMessage" class="message"></p>
+    </form>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
